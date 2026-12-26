@@ -30,7 +30,7 @@ Normal-user capture uses the optional root-owned, group-restricted
 `/usr/local/libexec/nwtop-collector`, which clears its whole environment before
 loading libpcap, because libibverbs honors driver variables via plain getenv.
 Shared runtime primitives live in the workspace member crate
-`crates/top-runtime` (reusable with `dwtop`, `rust-version = "1.88"`,
+`crates/top-runtime` (reusable with `dftop`, `rust-version = "1.88"`,
 `GPL-3.0-or-later`, zero extra external dependencies):
 
 - `top_runtime::shutdown::SignalGuard`: cooperative SIGINT/SIGTERM/SIGHUP guard
@@ -50,7 +50,7 @@ Shared runtime primitives live in the workspace member crate
 `scripts/setup-capture.sh` is a concise wrapper around the shared, parameterized
 `scripts/lib/setup-privileged-helper.sh` library (configured via `HELPER_*`
 variables and an optional `HELPER_PREPARE_EXTENDED` hook for clang/libbpf
-checks, so `dwtop` can reuse the same root-only staging, bounded `dd` copy,
+checks, so `dftop` can reuse the same root-only staging, bounded `dd` copy,
 digest verification before `setcap`, untracked-replacement refusal, bounded
 account enumeration, `--allow-shared-group`, configurable reassign flag, and
 prebuilt `bin/` archive detection). The authenticating administrator trusts the

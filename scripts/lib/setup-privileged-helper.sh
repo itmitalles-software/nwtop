@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Shared privileged-helper build, verification and installation logic for
-# nwtop and dwtop wrapper scripts.
+# nwtop and dftop wrapper scripts.
 #
 # Callers set HELPER_* configuration variables, then invoke helper_setup_main "$@".
 # Trust boundary: root runs the caller script from the user's checkout or

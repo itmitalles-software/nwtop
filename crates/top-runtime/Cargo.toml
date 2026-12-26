@@ -3,7 +3,7 @@ name = "top-runtime"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
-description = "Shared runtime primitives for nwtop and dwtop (signals, capabilities, stdio helper protocol)"
+description = "Shared runtime primitives for nwtop and dftop (signals, capabilities, stdio helper protocol)"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/itmitalles-software/nwtop"
 

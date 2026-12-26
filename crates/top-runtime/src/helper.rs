@@ -13,7 +13,7 @@ use std::{
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
-/// Standard reply envelope shared by `nwtop` and `dwtop` helpers.
+/// Standard reply envelope shared by `nwtop` and `dftop` helpers.
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "result", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ReplyEnvelope<T> {

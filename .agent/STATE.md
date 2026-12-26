@@ -20,7 +20,7 @@ structure: `ARCHITECTURE.md`; past validation rounds: Git history of this file
 - Shared runtime extraction (#27): workspace member `crates/top-runtime`
   (signals, capabilities/env scrubbing, bounded stdio helper protocol; zero new
   external crates) and `scripts/lib/setup-privileged-helper.sh` (parameterized
-  privileged helper build/verify/install library) are in place for `dwtop`
+  privileged helper build/verify/install library) are in place for `dftop` (formerly `dwtop`)
   adoption. `nwtop`'s `src/shutdown.rs`, `src/privilege.rs`, `src/helper.rs`,
   and `scripts/setup-capture.sh` are thin wrappers over them.
 - Extended attribution (`--features ebpf`) is experimental: bug fixes only,
@@ -44,4 +44,4 @@ structure: `ARCHITECTURE.md`; past validation rounds: Git history of this file
 
 GitHub Issues: #25 (remove nettop legacy in 0.2), #26 (packages); #27 (shared
 runtime extraction) and #29–#31 (behavior follow-ups from #22) implemented on
-branch `sweep/shared-27-fixes-29-30-31` (`dwtop` adoption pending separately).
+branch `sweep/shared-27-fixes-29-30-31` (`dftop` adoption pending separately).
