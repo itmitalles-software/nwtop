@@ -274,6 +274,14 @@ fn load_saved_settings(
     (config, saved, notices)
 }
 
+const COUNTER_INIT_CONTEXT: &str = "cannot initialize Linux network counters";
+
+fn wrap_collector(result: Result<Collector>) -> Result<Source> {
+    Ok(Source::Live(Box::new(
+        result.context(COUNTER_INIT_CONTEXT)?,
+    )))
+}
+
 /// Demo data, the unprivileged capture helper, or direct collection. A
 /// helper that cannot start is replaced by direct counters and its error is
 /// kept for the setup hint.
@@ -288,13 +296,11 @@ fn initial_source(args: &Args, helper_error: &mut Option<anyhow::Error>) -> Resu
             Ok(client) => Source::Helper(client),
             Err(error) => {
                 *helper_error = Some(error);
-                Source::Live(Box::new(Collector::new(true)?))
+                wrap_collector(Collector::new(true))?
             }
         }
     } else {
-        Source::Live(Box::new(
-            Collector::new(!args.no_capture).context("cannot initialize Linux network counters")?,
-        ))
+        wrap_collector(Collector::new(!args.no_capture))?
     })
 }
 
@@ -562,7 +568,7 @@ fn refresh(
 }
 
 fn direct_collector() -> Result<Source> {
-    Ok(Source::Live(Box::new(Collector::new(true)?)))
+    wrap_collector(Collector::new(true))
 }
 
 fn run(
@@ -1021,5 +1027,22 @@ mod tests {
             &[],
         );
         assert!(app.notice.is_none());
+    }
+
+    #[test]
+    fn collector_fallback_preserves_counter_init_context() {
+        let error = match wrap_collector(Err(anyhow::anyhow!("permission denied"))) {
+            Ok(_) => panic!("expected collector error"),
+            Err(error) => error,
+        };
+        let message = format!("{error:#}");
+        assert!(
+            message.contains("cannot initialize Linux network counters"),
+            "missing context in error: {message}"
+        );
+        assert!(
+            message.contains("permission denied"),
+            "missing root cause in error: {message}"
+        );
     }
 }
