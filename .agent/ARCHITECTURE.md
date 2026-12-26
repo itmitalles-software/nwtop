@@ -28,22 +28,36 @@ are written without `eprintln!`, which would panic on a dead stderr.
 
 Normal-user capture uses the optional root-owned, group-restricted
 `/usr/local/libexec/nwtop-collector`, which clears its whole environment before
-loading libpcap, because libibverbs honors driver variables via plain getenv. `helper.rs` provides a versioned, bounded
-stdio protocol; replies have a deadline and cancellation so a stalled helper
-cannot trap the UI. `privilege.rs` drops per-thread capabilities: the capture
-worker keeps none after opening pcap; the sampling thread keeps only
-DAC_READ_SEARCH and SYS_PTRACE for process descriptors, as does the
-`nwtop-attrib` thread it starts. All set NO_NEW_PRIVS.
-`scripts/setup-capture.sh` builds unprivileged, authenticates only for root-owned
-installation, copies the build into a root-only file (no final symlink), verifies
-that copy's digest before granting group access and capabilities, and refuses
-untracked replacements. It refuses a primary group that is not a user private
-group or has other members (`--allow-shared-group`) and a silent takeover from
-another group (`--reassign-group`). The authenticating administrator trusts the
-user's checkout. Collector status is sent both as English `message` and as
-structured `notes` (serde default, unknown codes decode as `Unknown`), which the
-UI translates; older helpers without notes keep working with English text, so
-the protocol version is unchanged.
+loading libpcap, because libibverbs honors driver variables via plain getenv.
+Shared runtime primitives live in the workspace member crate
+`crates/top-runtime` (reusable with `dwtop`, `rust-version = "1.88"`,
+`GPL-3.0-or-later`, zero extra external dependencies):
+
+- `top_runtime::shutdown::SignalGuard`: cooperative SIGINT/SIGTERM/SIGHUP guard
+  with `requested()`, `request()` and `flag()` (`src/shutdown.rs` re-exports it).
+- `top_runtime::privilege`: Linux capability constants (`CAP_DAC_READ_SEARCH`,
+  `CAP_NET_ADMIN`, `CAP_NET_RAW`, `CAP_SYS_PTRACE`, `READ_CAPS`, `SCAN_CAPS`),
+  `permitted()`, `require_capabilities()`, `retain_capabilities()`,
+  `drop_all_capabilities()`, `set_no_new_privs()`, `reset_environment()` and
+  best-effort `lower_thread_io_and_cpu_priority()` (`src/privilege.rs` wraps it
+  with `nwtop`'s capability sets).
+- `top_runtime::helper`: `ReplyEnvelope<T>`, `HelperError`, `HelperConfig`,
+  bounded `read_frame()` / `write_json_line()`, zero-alloc `json_size()`,
+  `trusted_helper_path()`, and deadline-/cancellation-aware `HelperClient`
+  (`src/helper.rs` wraps it with `nwtop`'s typed `Request`/`Reply` and exact
+  error messages).
+
+`scripts/setup-capture.sh` is a concise wrapper around the shared, parameterized
+`scripts/lib/setup-privileged-helper.sh` library (configured via `HELPER_*`
+variables and an optional `HELPER_PREPARE_EXTENDED` hook for clang/libbpf
+checks, so `dwtop` can reuse the same root-only staging, bounded `dd` copy,
+digest verification before `setcap`, untracked-replacement refusal, bounded
+account enumeration, `--allow-shared-group`, configurable reassign flag, and
+prebuilt `bin/` archive detection). The authenticating administrator trusts the
+user's checkout or release archive. Collector status is sent both as English
+`message` and as structured `notes` (serde default, unknown codes decode as
+`Unknown`), which the UI translates; older helpers without notes keep working
+with English text, so the protocol version is unchanged.
 The UI itself never receives capabilities or elevated user IDs.
 
 `collector/interfaces.rs` reads `/proc/net/dev`, sysfs interface metadata and getifaddrs.
@@ -124,9 +138,10 @@ from the repository.
 
 Release archives are built by `.github/workflows/release.yml` from a `vX.Y.Z`
 tag: standard (non-eBPF) `nwtop` and `nwtop-collector` for x86_64/aarch64 on
-Ubuntu 22.04, plus both scripts. The scripts detect that layout (`bin/` present,
-no `Cargo.toml`) and install the shipped binaries instead of building; the
-helper's root phase and digest verification are identical in both layouts.
+Ubuntu 22.04, plus both scripts and `scripts/lib/setup-privileged-helper.sh`. The
+scripts detect that layout (`bin/` present, no `Cargo.toml`) and install the
+shipped binaries instead of building; the helper's root phase and digest
+verification are identical in both layouts.
 
 The public project website is a dependency-free static site in `site/`, deployed
 by `.github/workflows/pages.yml` from `main`. Only `site/` is uploaded to Pages;

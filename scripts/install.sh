@@ -21,10 +21,15 @@ destination="$install_dir/nwtop"
 receipt="$install_dir/.nwtop-install.sha256"
 staged_binary=''
 staged_receipt=''
-# A release archive ships bin/nwtop instead of the source tree.
+# A release archive ships bin/nwtop and scripts/lib/setup-privileged-helper.sh
+# instead of the source tree.
 prebuilt=0
 if [[ -f "$repo_dir/bin/nwtop" && ! -e "$repo_dir/Cargo.toml" ]]; then
     prebuilt=1
+    if [[ ! -f "$repo_dir/scripts/lib/setup-privileged-helper.sh" ]]; then
+        printf 'Release archive is incomplete: missing scripts/lib/setup-privileged-helper.sh\n' >&2
+        exit 1
+    fi
 fi
 
 cleanup() {

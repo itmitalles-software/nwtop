@@ -91,7 +91,7 @@ jobs:
           --volume "$PWD:/work:ro" nwtop-test
           python3 tests/helper.py --isolated target/release/nwtop target/release/nwtop-collector
       - name: Check installer
-        run: shellcheck scripts/*.sh tests/*.sh
+        run: shellcheck -x scripts/*.sh scripts/lib/*.sh tests/*.sh
       - name: Test release archive layout
         run: bash tests/release_layout.sh target/release
   audit:
