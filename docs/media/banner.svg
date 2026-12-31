@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">nwtop — Linux terminal network monitor</title>
+  <desc id="desc">nwtop hero banner featuring green RX receive and yellow TX send stepped traffic graphs on a dark terminal card with architecture badges.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1117"/>
+      <stop offset="55%" stop-color="#0f1822"/>
+      <stop offset="100%" stop-color="#13212f"/>
+    </linearGradient>
+    <linearGradient id="rxFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8be374" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#8be374" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="txFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f6cb68" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#f6cb68" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8be374"/>
+      <stop offset="50%" stop-color="#56d4dd"/>
+      <stop offset="100%" stop-color="#f6cb68"/>
+    </linearGradient>
+    <clipPath id="cardClip">
+    <rect x="1" y="1" width="1198" height="298" rx="16"/>
+  </clipPath>
+  <clipPath id="graphClip">
+    <rect x="612" y="34" width="548" height="222" rx="10"/>
+  </clipPath>
+  </defs>
+
+  <!-- Outer frame (explicit dark background for GitHub Light & Dark modes) -->
+  <rect x="1" y="1" width="1198" height="298" rx="16" fill="url(#bg)" stroke="#263547" stroke-width="2"/>
+  <rect x="0" y="0" width="1200" height="5" fill="url(#accentLine)" opacity="0.92" clip-path="url(#cardClip)"/>
+
+  <!-- Subtle background graph panel on the right -->
+  <rect x="612" y="34" width="548" height="222" rx="10" fill="#080d12" stroke="#223244" stroke-width="1.5"/>
+
+  <!-- Gridlines inside graph panel -->
+  <g stroke="#1b2938" stroke-width="1" clip-path="url(#graphClip)">
+    <line x1="612" y1="80" x2="1160" y2="80"/>
+    <line x1="612" y1="126" x2="1160" y2="126"/>
+    <line x1="612" y1="172" x2="1160" y2="172"/>
+    <line x1="612" y1="218" x2="1160" y2="218"/>
+    <line x1="690" y1="34" x2="690" y2="256"/>
+    <line x1="784" y1="34" x2="784" y2="256"/>
+    <line x1="878" y1="34" x2="878" y2="256"/>
+    <line x1="972" y1="34" x2="972" y2="256"/>
+    <line x1="1066" y1="34" x2="1066" y2="256"/>
+  </g>
+
+  <!-- Mini terminal header inside graph panel -->
+  <text x="630" y="56" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#8b949e">Device 0 [eth0]  ·  Stepped RX/TX History</text>
+  <circle cx="1116" cy="52" r="4" fill="#8be374"/>
+  <text x="1125" y="56" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#8be374">RX</text>
+  <circle cx="1076" cy="52" r="4" fill="#f6cb68"/>
+  <text x="1085" y="56" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#f6cb68">TX</text>
+
+  <!-- RX area & stepped trace -->
+  <path d="M622 232 V176 H666 V134 H710 V96 H744 V142 H794 V162 H838 V112 H864 V92 H894 V134 H942 V168 H992 V106 H1038 V138 H1088 V86 H1124 V120 H1150 V232 Z" fill="url(#rxFill)" clip-path="url(#graphClip)"/>
+  <path d="M622 176 H666 V134 H710 V96 H744 V142 H794 V162 H838 V112 H864 V92 H894 V134 H942 V168 H992 V106 H1038 V138 H1088 V86 H1124 V120 H1150" fill="none" stroke="#8be374" stroke-width="3" stroke-linejoin="miter" clip-path="url(#graphClip)"/>
+
+  <!-- TX area & stepped trace -->
+  <path d="M622 232 V204 H676 V186 H726 V210 H778 V176 H824 V196 H878 V160 H922 V188 H976 V174 H1022 V154 H1068 V192 H1112 V166 H1150 V232 Z" fill="url(#txFill)" clip-path="url(#graphClip)"/>
+  <path d="M622 204 H676 V186 H726 V210 H778 V176 H824 V196 H878 V160 H922 V188 H976 V174 H1022 V154 H1068 V192 H1112 V166 H1150" fill="none" stroke="#f6cb68" stroke-width="2.5" stroke-linejoin="miter" clip-path="url(#graphClip)"/>
+
+  <!-- Axis ticks -->
+  <text x="626" y="247" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#6e7681">-60s</text>
+  <text x="872" y="247" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#6e7681">-30s</text>
+  <text x="1132" y="247" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#6e7681">0s</text>
+
+  <!-- Function key bar echo at bottom right -->
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11">
+    <text x="614" y="276" fill="#c9d1d9">F1</text><rect x="630" y="264" width="46" height="16" rx="2" fill="#56d4dd"/><text x="636" y="276" fill="#0b1117" font-weight="700">Help</text>
+    <text x="688" y="276" fill="#c9d1d9">F2</text><rect x="704" y="264" width="52" height="16" rx="2" fill="#56d4dd"/><text x="710" y="276" fill="#0b1117" font-weight="700">Setup</text>
+    <text x="768" y="276" fill="#c9d1d9">F3</text><rect x="784" y="264" width="58" height="16" rx="2" fill="#56d4dd"/><text x="790" y="276" fill="#0b1117" font-weight="700">Search</text>
+    <text x="854" y="276" fill="#c9d1d9">F4</text><rect x="870" y="264" width="46" height="16" rx="2" fill="#56d4dd"/><text x="876" y="276" fill="#0b1117" font-weight="700">View</text>
+    <text x="928" y="276" fill="#c9d1d9">F6</text><rect x="944" y="264" width="46" height="16" rx="2" fill="#56d4dd"/><text x="950" y="276" fill="#0b1117" font-weight="700">Sort</text>
+    <text x="1002" y="276" fill="#c9d1d9">F12</text><rect x="1026" y="264" width="84" height="16" rx="2" fill="#56d4dd"/><text x="1032" y="276" fill="#0b1117" font-weight="700">SaveConfig</text>
+  </g>
+
+  <!-- Brand icon badge -->
+  <rect x="46" y="42" width="56" height="56" rx="12" fill="#080d12" stroke="#2d4456" stroke-width="1.5"/>
+  <path d="M58 80 H68 V64 H80 V56 H90" fill="none" stroke="#8be374" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M58 88 H74 V74 H84 V68 H90" fill="none" stroke="#f6cb68" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"/>
+
+  <!-- Main Title -->
+  <text x="120" y="88" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="64" font-weight="800" fill="#f0f6fc" letter-spacing="-2">nwtop</text>
+  <rect x="330" y="54" width="66" height="24" rx="5" fill="#1b2b22" stroke="#3f6e45" stroke-width="1"/>
+  <text x="363" y="70" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#8be374">v0.1.0</text>
+
+  <!-- Tagline -->
+  <text x="48" y="138" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="25" font-weight="600" fill="#e6edf3">Your Linux network, in plain sight.</text>
+  <text x="48" y="169" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15.5" fill="#9fb0c0">nvtop-style live RX/TX graphs, per-process &amp; connection rates,</text>
+  <text x="48" y="191" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15.5" fill="#9fb0c0">and keyboard-first F2 Setup — backed by a privilege-separated helper.</text>
+
+  <!-- Feature Pills -->
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="600">
+    <rect x="48" y="218" width="112" height="28" rx="6" fill="#16212c" stroke="#2f4254"/>
+    <text x="104" y="236" text-anchor="middle" fill="#8be374">Rust 1.88+</text>
+
+    <rect x="170" y="218" width="136" height="28" rx="6" fill="#16212c" stroke="#2f4254"/>
+    <text x="238" y="236" text-anchor="middle" fill="#56d4dd">Unprivileged UI</text>
+
+    <rect x="316" y="218" width="130" height="28" rx="6" fill="#16212c" stroke="#2f4254"/>
+    <text x="381" y="236" text-anchor="middle" fill="#f6cb68">No-Payload Tap</text>
+
+    <rect x="456" y="218" width="126" height="28" rx="6" fill="#16212c" stroke="#2f4254"/>
+    <text x="519" y="236" text-anchor="middle" fill="#c9d1d9">GPL-3.0-or-later</text>
+  </g>
+
+  <text x="48" y="274" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#7d8b99">nwtop.wutz.io  ·  Linux x86_64 &amp; aarch64  ·  EN / DE UI</text>
+</svg>
