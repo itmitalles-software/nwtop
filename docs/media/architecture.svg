@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">nwtop privilege-separated architecture</title>
+  <desc id="desc">Diagram showing Linux kernel data sources flowing into the capability-restricted nwtop-collector helper, across a bounded stdio JSON pipe protocol v1, into the unprivileged nwtop terminal UI and output modes.</desc>
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#131c27"/>
+    </linearGradient>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8be374"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f6cb68"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#56d4dd"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d2a8ff"/>
+    </marker>
+  </defs>
+
+  <!-- Card frame (explicit dark background for both GitHub themes) -->
+  <rect x="1" y="1" width="1198" height="558" rx="16" fill="url(#archBg)" stroke="#30363d" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="36" y="42" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="22" font-weight="800" fill="#f0f6fc">Privilege-Separated Collection &amp; Rendering Architecture</text>
+  <text x="36" y="65" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#8b949e">Every elevated thread drops unused capabilities and sets PR_SET_NO_NEW_PRIVS; the terminal UI runs with zero capabilities.</text>
+
+  <!-- Zone 1: Linux Kernel -->
+  <rect x="30" y="92" width="290" height="366" rx="12" fill="#0a0f15" stroke="#2c3e50" stroke-width="1.5"/>
+  <rect x="30" y="92" width="290" height="32" rx="12" fill="#182330"/>
+  <rect x="30" y="112" width="290" height="12" fill="#182330"/>
+  <text x="175" y="113" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#a5d6ff">LINUX KERNEL SOURCES</text>
+
+  <rect x="48" y="142" width="254" height="58" rx="8" fill="#121a24" stroke="#30485e"/>
+  <text x="62" y="164" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" fill="#8be374">Interface Counters</text>
+  <text x="62" y="184" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#9fb0c0">/proc/net/dev · sysfs · getifaddrs</text>
+
+  <rect x="48" y="214" width="254" height="58" rx="8" fill="#121a24" stroke="#30485e"/>
+  <text x="62" y="236" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" fill="#f6cb68">Packet Header Stream</text>
+  <text x="62" y="256" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#9fb0c0">AF_PACKET via libpcap (snaplen 192)</text>
+
+  <rect x="48" y="286" width="254" height="64" rx="8" fill="#121a24" stroke="#30485e"/>
+  <text x="62" y="308" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" fill="#56d4dd">Sockets &amp; PID Owners</text>
+  <text x="62" y="326" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#9fb0c0">/proc/PID/fd · /proc/net/{tcp,udp}</text>
+  <text x="62" y="341" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#7d8b99">SOCK_DIAG for IPv6 V6ONLY metadata</text>
+
+  <rect x="48" y="364" width="254" height="76" rx="8" fill="#161426" stroke="#534278" stroke-dasharray="5,3"/>
+  <text x="62" y="386" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#d2a8ff">Optional: --features ebpf</text>
+  <text x="62" y="404" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#b4a7d6">23 CO-RE hooks (4 MiB ring buffer)</text>
+  <text x="62" y="420" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#b4a7d6">ctnetlink NAT · rtnetlink veth</text>
+  <text x="62" y="433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" fill="#8b7cae">Experimental · bug fixes only</text>
+
+  <!-- Zone 2: Privileged Helper -->
+  <rect x="378" y="92" width="414" height="366" rx="12" fill="#0a0f15" stroke="#4d6037" stroke-width="1.8"/>
+  <rect x="378" y="92" width="414" height="32" rx="12" fill="#1d281a"/>
+  <rect x="378" y="112" width="414" height="12" fill="#1d281a"/>
+  <text x="585" y="113" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#8be374">/usr/local/libexec/nwtop-collector (0750)</text>
+
+  <text x="585" y="142" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.2" fill="#9fb0c0">root:group · clearenv() · PR_SET_DUMPABLE=0 · RLIMIT_CORE=0</text>
+
+  <!-- Thread boxes inside helper -->
+  <rect x="396" y="156" width="378" height="58" rx="8" fill="#121a24" stroke="#30485e"/>
+  <text x="410" y="178" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#f6cb68">pcap capture worker</text>
+  <rect x="658" y="164" width="102" height="20" rx="4" fill="#1b2b22" stroke="#3f6e45"/>
+  <text x="709" y="178" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#8be374">CAPS → 0</text>
+  <text x="410" y="199" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" fill="#9fb0c0">Non-promiscuous open, drops NET_RAW · max 16,384 flows</text>
+
+  <rect x="396" y="226" width="378" height="68" rx="8" fill="#121a24" stroke="#30485e"/>
+  <text x="410" y="248" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="#56d4dd">sampling + nwtop-attrib</text>
+  <rect x="598" y="234" width="162" height="20" rx="4" fill="#182a38" stroke="#3a6e8f"/>
+  <text x="679" y="248" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" font-weight="700" fill="#56d4dd">DAC_READ_SEARCH+PTRACE</text>
+  <text x="410" y="268" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" fill="#9fb0c0">250–500 ms pass: drain flows, then read socket tables</text>
+  <text x="410" y="284" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.8" fill="#7d8b99">Skips lower-link dupes in All · docker-proxy guard</text>
+
+  <rect x="396" y="306" width="182" height="68" rx="8" fill="#161426" stroke="#534278" stroke-dasharray="5,3"/>
+  <text x="410" y="328" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="#d2a8ff">eBPF worker (opt)</text>
+  <rect x="410" y="336" width="90" height="17" rx="3" fill="#1b2b22" stroke="#3f6e45"/>
+  <text x="455" y="348" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#8be374">CAPS → 0</text>
+  <text x="410" y="366" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#9f92c2">112B evt / 80B pkt ABI</text>
+
+  <rect x="592" y="306" width="182" height="68" rx="8" fill="#161426" stroke="#534278" stroke-dasharray="5,3"/>
+  <text x="606" y="328" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="#d2a8ff">conntrack (opt)</text>
+  <rect x="606" y="336" width="104" height="17" rx="3" fill="#2c2119" stroke="#7a5832"/>
+  <text x="658" y="348" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#f6cb68">NET_ADMIN only</text>
+  <text x="606" y="366" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#9f92c2">6s tuple tombstones</text>
+
+  <rect x="396" y="388" width="378" height="52" rx="8" fill="#151b22" stroke="#30363d"/>
+  <text x="410" y="409" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.2" font-weight="700" fill="#e6edf3">Stdio Protocol v1 (--stdio, no socket / daemon)</text>
+  <text x="410" y="427" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" fill="#9fb0c0">Req ≤ 1 KiB · Reply ≤ 32 MiB · CaptureNote codes</text>
+
+  <!-- Zone 3: Unprivileged UI -->
+  <rect x="858" y="92" width="312" height="366" rx="12" fill="#0a0f15" stroke="#3a6e8f" stroke-width="1.8"/>
+  <rect x="858" y="92" width="312" height="32" rx="12" fill="#142636"/>
+  <rect x="858" y="112" width="312" height="12" fill="#142636"/>
+  <text x="1014" y="113" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#56d4dd">nwtop UI (0 CAPABILITIES)</text>
+
+  <rect x="876" y="142" width="276" height="62" rx="8" fill="#121a24" stroke="#30485e"/>
+  <text x="890" y="164" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#e6edf3">Helper Client &amp; Fallback</text>
+  <text x="890" y="182" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#9fb0c0">10s reply deadline · root-owned check</text>
+  <text x="890" y="196" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" fill="#7d8b99">Falls back to --no-capture on failure</text>
+
+  <rect x="876" y="218" width="276" height="72" rx="8" fill="#121a24" stroke="#30485e"/>
+  <text x="890" y="240" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#8be374">ratatui Terminal Interface</text>
+  <text x="890" y="258" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#9fb0c0">Steps &amp; Braille RX/TX plots</text>
+  <text x="890" y="274" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#9fb0c0">Processes / Connections · F2 Setup</text>
+
+  <rect x="876" y="304" width="276" height="62" rx="8" fill="#121a24" stroke="#30485e"/>
+  <text x="890" y="326" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#f6cb68">Non-Interactive Outputs</text>
+  <text x="890" y="344" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#9fb0c0">--once text table · --json Snapshot</text>
+  <text x="890" y="358" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" fill="#7d8b99">--demo explicit synthetic preview</text>
+
+  <rect x="876" y="380" width="276" height="60" rx="8" fill="#121a24" stroke="#30485e"/>
+  <text x="890" y="402" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#a5d6ff">Preferences &amp; Lifecycle</text>
+  <text x="890" y="420" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#9fb0c0">XDG config.json (v1, atomic 0600)</text>
+  <text x="890" y="434" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10" fill="#7d8b99">nwtop-input + POLLHUP + SIG* restore</text>
+
+  <!-- Connectors: Kernel -> Helper (routed cleanly through the gap) -->
+  <path d="M302 171 H338 V252 H394" fill="none" stroke="#8be374" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <path d="M302 243 H352 V185 H394" fill="none" stroke="#f6cb68" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <path d="M302 318 H362 V272 H394" fill="none" stroke="#56d4dd" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <path d="M302 402 H352 V340 H394" fill="none" stroke="#d2a8ff" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrowPurple)"/>
+
+  <!-- Connector: Helper <-> UI over stdio pipes (orthogonal in gap) -->
+  <path d="M776 414 H825 V173 H874" fill="none" stroke="#56d4dd" stroke-width="2.2" marker-end="url(#arrowCyan)" marker-start="url(#arrowCyan)"/>
+  <rect x="783" y="274" width="84" height="44" rx="5" fill="#0d1117" stroke="#56d4dd" stroke-width="1"/>
+  <text x="825" y="292" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" font-weight="700" fill="#56d4dd">stdin/stdout</text>
+  <text x="825" y="307" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#9fb0c0">JSON lines</text>
+
+  <!-- Bottom Guarantee Strip -->
+  <rect x="30" y="478" width="1140" height="58" rx="10" fill="#0a0f15" stroke="#263547" stroke-width="1.2"/>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5">
+    <circle cx="62" cy="507" r="5" fill="#8be374"/>
+    <text x="76" y="511" fill="#e6edf3">No packet payloads retained</text>
+
+    <circle cx="318" cy="507" r="5" fill="#56d4dd"/>
+    <text x="332" y="511" fill="#e6edf3">No DNS lookups</text>
+
+    <circle cx="508" cy="507" r="5" fill="#f6cb68"/>
+    <text x="522" y="511" fill="#e6edf3">No socket-queue guesses</text>
+
+    <circle cx="760" cy="507" r="5" fill="#d2a8ff"/>
+    <text x="774" y="511" fill="#e6edf3">Bounded queues &amp; explicit drop counters</text>
+  </g>
+</svg>
