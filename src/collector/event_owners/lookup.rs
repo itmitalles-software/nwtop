@@ -39,11 +39,14 @@ impl Owners {
                     && record.socket.key.inode != 0
                     && packet.inode != record.socket.key.inode)
                 || record.closed_conflict
-                || !selection.agrees(key, record)
             {
                 return Match::Ambiguous;
             }
-            selection.contained |= record.covers(packet.timestamp_ns, bit);
+            let covered = record.covers(packet.timestamp_ns, bit);
+            if !selection.agrees(key, record, covered) {
+                return Match::Ambiguous;
+            }
+            selection.contained |= covered;
         }
         // Packets outside a closed socket's observed windows stay uncertain.
         let closed = selection
@@ -145,12 +148,13 @@ impl Owners {
                         return Match::Ambiguous;
                     }
                     veto_observed |= lifetime_receive_conflict || record.closed.is_some();
-                    if !selection.agrees(key, record) {
-                        return Match::Ambiguous;
-                    }
-                    selection.contained |= window.first >= observed.first
+                    let contained = window.first >= observed.first
                         && window.last <= end
                         && observed.directions & bit != 0;
+                    if !selection.agrees(key, record, contained) {
+                        return Match::Ambiguous;
+                    }
+                    selection.contained |= contained;
                 }
             }
         }
@@ -208,25 +212,81 @@ impl Record {
     }
 }
 
-/// The one actor all matching evidence must agree on.
+/// The one actor all matching evidence must agree on, with deterministic
+/// representative selection when multiple records share the same actor and
+/// socket incarnation.
 #[derive(Default)]
 struct Selection<'a> {
     candidate: Option<(&'a Key, &'a Record)>,
+    rank: Option<CandidateRank>,
     contained: bool,
 }
 
+#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
+struct CandidateRank {
+    contained: bool,
+    known_remote: bool,
+    specific_local: bool,
+    seen: u64,
+    has_inode: bool,
+    inode: u64,
+    namespace: u64,
+    socket: u64,
+    pid: u32,
+    start_time: u64,
+    process_started_ns: u64,
+    protocol: (u8, u8),
+    local: SocketAddr,
+    remote: SocketAddr,
+}
+
+fn candidate_rank(key: &Key, record: &Record, contained: bool) -> CandidateRank {
+    let protocol = match key.protocol {
+        Protocol::Tcp => (0, 6),
+        Protocol::Udp => (1, 17),
+        Protocol::Other(value) => (2, value),
+    };
+    CandidateRank {
+        contained,
+        known_remote: key.remote.port() != 0 && !key.remote.ip().is_unspecified(),
+        specific_local: !key.local.ip().is_unspecified(),
+        seen: record.seen,
+        has_inode: record.socket.key.inode != 0,
+        inode: record.socket.key.inode,
+        namespace: key.namespace,
+        socket: key.socket,
+        pid: key.owner.pid,
+        start_time: key.owner.start_time,
+        process_started_ns: key.process_started_ns,
+        protocol,
+        local: key.local,
+        remote: key.remote,
+    }
+}
+
 impl<'a> Selection<'a> {
-    /// Selects the first actor; false once evidence names a different socket,
+    /// Checks agreement with the selected actor and keeps the highest-ranked
+    /// representative record; false once evidence names a different socket,
     /// process or process incarnation.
-    fn agrees(&mut self, key: &'a Key, record: &'a Record) -> bool {
+    fn agrees(&mut self, key: &'a Key, record: &'a Record, contained: bool) -> bool {
+        let rank = candidate_rank(key, record, contained);
         match self.candidate {
             Some((previous, _)) => {
-                previous.owner == key.owner
-                    && previous.socket == key.socket
-                    && previous.process_started_ns == key.process_started_ns
+                if previous.owner != key.owner
+                    || previous.socket != key.socket
+                    || previous.process_started_ns != key.process_started_ns
+                {
+                    return false;
+                }
+                if self.rank.is_none_or(|current| rank > current) {
+                    self.candidate = Some((key, record));
+                    self.rank = Some(rank);
+                }
+                true
             }
             None => {
                 self.candidate = Some((key, record));
+                self.rank = Some(rank);
                 true
             }
         }

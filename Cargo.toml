@@ -1,3 +1,7 @@
+[workspace]
+members = ["crates/top-runtime"]
+resolver = "3"
+
 [package]
 name = "nwtop"
 version = "0.1.0"
@@ -23,6 +27,7 @@ ratatui = { version = "0.30", default-features = false, features = ["crossterm"]
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 signal-hook = "0.3"
+top-runtime = { path = "crates/top-runtime" }
 
 [[bin]]
 name = "nwtop"

@@ -11,9 +11,10 @@ work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 
 archive="$work/nwtop-test-linux"
-mkdir -p "$archive/bin" "$archive/scripts" "$work/home" "$work/fake"
+mkdir -p "$archive/bin" "$archive/scripts/lib" "$work/home" "$work/fake"
 install -m 755 "$release_dir/nwtop" "$release_dir/nwtop-collector" "$archive/bin/"
 install -m 755 "$repo_dir/scripts/install.sh" "$repo_dir/scripts/setup-capture.sh" "$archive/scripts/"
+install -m 644 "$repo_dir/scripts/lib/setup-privileged-helper.sh" "$archive/scripts/lib/"
 # Record the root-phase invocation instead of authenticating.
 printf '#!/bin/sh\nprintf "%%s\\n" "$@" > "%s/pkexec-args"\n' "$work" > "$work/fake/pkexec"
 chmod 755 "$work/fake/pkexec"
