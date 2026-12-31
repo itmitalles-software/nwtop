@@ -7,7 +7,7 @@ use ratatui::{
     layout::{Alignment, Rect},
     style::Style,
     symbols,
-    text::Line,
+    text::{Line, Span},
     widgets::{Axis, Block, Borders, Chart, Dataset, GraphType, Paragraph},
 };
 
@@ -232,15 +232,83 @@ fn draw_step_time_labels(frame: &mut Frame<'_>, app: &App, plot: Rect, y: u16) {
     );
     if plot.width >= 28 {
         let label = seconds_ago(app.history_seconds() / 2.0);
-        frame.buffer_mut().set_stringn(
-            plot.x + (plot.width - label.len() as u16) / 2,
-            y,
-            &label,
-            label.len(),
-            Style::default(),
-        );
+        draw_centered_step_label(frame, plot, y, &label);
     }
     frame
         .buffer_mut()
-        .set_stringn(plot.right() - 2, y, "0s", 2, Style::default());
+        .set_stringn(plot.right().saturating_sub(2), y, "0s", 2, Style::default());
+}
+
+fn draw_centered_step_label(frame: &mut Frame<'_>, plot: Rect, y: u16, label: &str) {
+    if plot.width == 0 {
+        return;
+    }
+    let width = Span::raw(label).width();
+    let clamped = width.min(usize::from(u16::MAX)) as u16;
+    let offset = plot.width.saturating_sub(clamped) / 2;
+    let max_width = width.min(usize::from(plot.width));
+    frame
+        .buffer_mut()
+        .set_stringn(plot.x + offset, y, label, max_width, Style::default());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ratatui::{Terminal, backend::TestBackend};
+
+    fn render_centered(plot: Rect, label: &str) -> String {
+        let backend = TestBackend::new(plot.right().max(1), plot.bottom().max(1));
+        let mut terminal = Terminal::new(backend).unwrap();
+        terminal
+            .draw(|frame| draw_centered_step_label(frame, plot, plot.y, label))
+            .unwrap();
+        let buffer = terminal.backend().buffer();
+        (plot.x..plot.right())
+            .map(|x| buffer[(x, plot.y)].symbol())
+            .collect()
+    }
+
+    #[test]
+    fn centered_step_label_uses_display_width_for_utf8_and_wide_chars() {
+        // German umlauts: 2 bytes each, 1 terminal column each.
+        let umlaut = "Übung";
+        assert_eq!(umlaut.len(), 6);
+        assert_eq!(Span::raw(umlaut).width(), 5);
+        let plot = Rect::new(0, 0, 11, 1);
+        assert_eq!(render_centered(plot, umlaut), "   Übung   ");
+
+        // Multi-byte UTF-8 middle dot / en-dash.
+        let label = "–30s";
+        assert_eq!(label.len(), 6);
+        assert_eq!(Span::raw(label).width(), 4);
+        assert_eq!(render_centered(Rect::new(0, 0, 10, 1), label), "   –30s   ");
+
+        // Wide CJK characters: 3 bytes each, 2 terminal columns each.
+        let wide = "中文";
+        assert_eq!(wide.len(), 6);
+        assert_eq!(Span::raw(wide).width(), 4);
+        let plot = Rect::new(0, 0, 10, 1);
+        let backend = TestBackend::new(plot.width, 1);
+        let mut terminal = Terminal::new(backend).unwrap();
+        terminal
+            .draw(|frame| draw_centered_step_label(frame, plot, 0, wide))
+            .unwrap();
+        let buffer = terminal.backend().buffer();
+        assert_eq!(buffer[(3, 0)].symbol(), "中");
+        assert_eq!(buffer[(5, 0)].symbol(), "文");
+    }
+
+    #[test]
+    fn centered_step_label_saturates_for_narrow_plots() {
+        let label = "Länge-120s-überlang";
+        for width in [0u16, 1, 2, 5, 10] {
+            let plot = Rect::new(2, 0, width, 1);
+            let rendered = render_centered(plot, label);
+            assert!(Span::raw(rendered.as_str()).width() <= usize::from(width));
+        }
+        // Wide char wider than a 1-column plot must not underflow or panic.
+        let rendered = render_centered(Rect::new(0, 0, 1, 1), "中文");
+        assert!(Span::raw(rendered.as_str()).width() <= 1);
+    }
 }

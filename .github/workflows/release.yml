@@ -43,9 +43,10 @@ jobs:
       - name: Package
         run: |
           name="nwtop-$VERSION-${{ matrix.arch }}-linux"
-          mkdir -p "$name/bin" "$name/scripts"
+          mkdir -p "$name/bin" "$name/scripts/lib"
           install -m 755 target/release/nwtop target/release/nwtop-collector "$name/bin/"
           install -m 755 scripts/install.sh scripts/setup-capture.sh "$name/scripts/"
+          install -m 644 scripts/lib/setup-privileged-helper.sh "$name/scripts/lib/"
           install -m 644 README.md LICENSE "$name/"
           tar --owner=0 --group=0 --numeric-owner -czf "$name.tar.gz" "$name"
           echo "ARCHIVE=$name.tar.gz" >> "$GITHUB_ENV"

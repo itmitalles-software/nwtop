@@ -878,3 +878,109 @@ fn unknown_udp_peer_keeps_only_exact_socket_actor_evidence() {
         "read alone cannot backdate a closed socket lifetime"
     );
 }
+
+#[test]
+fn resolve_packet_picks_deterministic_representative_regardless_of_order() {
+    let unknown_peer_recv = Event {
+        kind: 2,
+        flags: 2,
+        inode: 123,
+        remote_port: 0,
+        remote_addr: [0; 16],
+        started_ns: 10_000_000,
+        timestamp_ns: 15_000_000,
+        ..event(7, 8, 10_000_000, 15_000_000)
+    };
+    let send_a = Event {
+        kind: 1,
+        inode: 123,
+        remote_port: 80,
+        started_ns: 16_000_000,
+        timestamp_ns: 18_000_000,
+        ..event(7, 8, 16_000_000, 18_000_000)
+    };
+    let send_b = Event {
+        kind: 1,
+        inode: 123,
+        remote_port: 90,
+        started_ns: 16_000_000,
+        timestamp_ns: 18_000_000,
+        ..event(7, 8, 16_000_000, 18_000_000)
+    };
+    let packet_outside = PacketEvent {
+        timestamp_ns: 19_000_000,
+        socket_id: 8,
+        netns: 1,
+        inode: 123,
+        protocol: 17,
+        receive: 0,
+        ip_bytes: 64,
+        ..PacketEvent::default()
+    };
+    let packet_in_recv = PacketEvent {
+        timestamp_ns: 12_000_000,
+        receive: 1,
+        ..packet_outside
+    };
+    let orders = [
+        vec![unknown_peer_recv, send_a, send_b],
+        vec![unknown_peer_recv, send_b, send_a],
+        vec![send_a, unknown_peer_recv, send_b],
+        vec![send_a, send_b, unknown_peer_recv],
+        vec![send_b, unknown_peer_recv, send_a],
+        vec![send_b, send_a, unknown_peer_recv],
+    ];
+    for events in orders {
+        for _ in 0..8 {
+            let mut owners = Owners::default();
+            owners.update(events.clone(), 0, 20_000_000, &Inventory::new());
+            // Outside all syscall windows: specific remote + newest + highest
+            // tuple tie-breaker (port 90) wins deterministically.
+            match owners.resolve_packet(&packet_outside) {
+                Match::Observed(socket) => {
+                    assert_eq!(socket.key.remote, "127.0.0.1:90".parse().unwrap());
+                }
+                _ => panic!("expected Observed match"),
+            }
+            // Covered by unknown_peer_recv window: covering record wins.
+            match owners.resolve_packet(&packet_in_recv) {
+                Match::Owned(socket) => {
+                    assert_eq!(socket.key.remote, "0.0.0.0:0".parse().unwrap());
+                }
+                _ => panic!("expected Owned match"),
+            }
+        }
+    }
+}
+
+#[test]
+fn resolve_tuple_prefers_specific_local_and_newer_record_regardless_of_order() {
+    let wildcard = Event {
+        kind: 1,
+        inode: 55,
+        local_addr: [0; 16],
+        started_ns: 10_000_000,
+        timestamp_ns: 20_000_000,
+        ..event(7, 8, 10_000_000, 20_000_000)
+    };
+    let specific = Event {
+        kind: 1,
+        inode: 55,
+        local_addr: [127, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        started_ns: 10_000_000,
+        timestamp_ns: 15_000_000,
+        ..event(7, 8, 10_000_000, 15_000_000)
+    };
+    for events in [vec![wildcard, specific], vec![specific, wildcard]] {
+        for _ in 0..8 {
+            let mut owners = Owners::default();
+            owners.update(events.clone(), 0, 22_000_000, &Inventory::new());
+            match resolve(&owners, 12_000_000, 13_000_000) {
+                Match::Owned(socket) => {
+                    assert_eq!(socket.key.local, "127.0.0.1:1234".parse().unwrap());
+                }
+                _ => panic!("expected Owned match"),
+            }
+        }
+    }
+}

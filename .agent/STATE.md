@@ -14,8 +14,15 @@ structure: `ARCHITECTURE.md`; past validation rounds: Git history of this file
   terminal/Setup, isolated Docker capture/short-lived/helper tests, release
   layout, cargo audit) and CodeQL green.
 - Release archives: `.github/workflows/release.yml` on a `vX.Y.Z` tag (standard
-  build, x86_64/aarch64, glibc 2.35+). The scripts install from `bin/` when no
-  `Cargo.toml` is present; `tests/release_layout.sh` covers that path.
+  build, x86_64/aarch64, glibc 2.35+). Archives include
+  `scripts/lib/setup-privileged-helper.sh`. The scripts install from `bin/` when
+  no `Cargo.toml` is present; `tests/release_layout.sh` covers that path.
+- Shared runtime extraction (#27): workspace member `crates/top-runtime`
+  (signals, capabilities/env scrubbing, bounded stdio helper protocol; zero new
+  external crates) and `scripts/lib/setup-privileged-helper.sh` (parameterized
+  privileged helper build/verify/install library) are in place for `dftop` (formerly `dwtop`)
+  adoption. `nwtop`'s `src/shutdown.rs`, `src/privilege.rs`, `src/helper.rs`,
+  and `scripts/setup-capture.sh` are thin wrappers over them.
 - Extended attribution (`--features ebpf`) is experimental: bug fixes only,
   source-only. Its VM-only suites (`tests/extended.py`, `tests/namespaces.py`,
   `tests/adversarial.md`, `tests/pressure.py`) were last run 2026-10-15 on the
@@ -35,5 +42,6 @@ structure: `ARCHITECTURE.md`; past validation rounds: Git history of this file
 
 ## Open work
 
-GitHub Issues: #25 (remove nettop legacy in 0.2), #26 (packages), #27 (shared
-code with dwtop), #29–#31 (behavior follow-ups from #22).
+GitHub Issues: #25 (remove nettop legacy in 0.2), #26 (packages); #27 (shared
+runtime extraction) and #29–#31 (behavior follow-ups from #22) implemented on
+branch `sweep/shared-27-fixes-29-30-31` (`dftop` adoption pending separately).
